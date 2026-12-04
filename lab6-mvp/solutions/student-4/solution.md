@@ -1,0 +1,1 @@
+сылка на пул-реквест курсовой работы: https://github.com/KatyBond19/Snake/pull/2
