@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "KAI Green it",
+  "version": "1.0.0",
+  "description": "Зелёная эко-тема для сайта КАИ с сохранением состояния.",
+  "content_scripts": [
+    {
+      "matches": ["https://kai.ru/*", "https://www.kai.ru/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
