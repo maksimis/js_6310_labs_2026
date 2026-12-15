@@ -5,7 +5,7 @@ import { Button } from './Button'
 describe('Button', () => {
   it('renders children', () => {
     render(<Button onClick={() => {}}>Click</Button>)
-    expect(screen.getByText('Click')).toBeInTheDocument()
+    expect(screen.getByText('Click')).toBeTruthy()
   })
 
   it('calls onClick when clicked', () => {
@@ -45,6 +45,6 @@ describe('Button', () => {
         Cell
       </Button>
     )
-    expect(screen.getByLabelText('cell 1 1')).toBeInTheDocument()
+    expect(screen.getByLabelText('cell 1 1')).toBeTruthy()
   })
 })

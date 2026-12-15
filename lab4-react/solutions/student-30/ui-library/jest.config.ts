@@ -12,11 +12,11 @@ const config: Config = {
   },
   setupFilesAfterEnv: ['<rootDir>/src/setupTests.ts'],
   collectCoverageFrom: [
-  'src/**/*.{ts,tsx}',
-  '!src/index.ts',
-  '!src/setupTests.ts',
-  '!src/Card/Card.tsx'
-],
+    'src/**/*.{ts,tsx}',
+    '!src/index.ts',
+    '!src/setupTests.ts',
+    '!src/Card/Card.tsx'
+  ],
   coverageThreshold: {
     global: {
       branches: 90,
