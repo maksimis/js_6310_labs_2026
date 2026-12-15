@@ -1,0 +1,42 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #999;
+  cursor: pointer;
+  font-family: sans-serif;
+  font-weight: bold;
+  padding: 6px 12px;
+  border-radius: 4px;
+  transition: background-color 0.1s;
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.primary {
+  background-color: #4a90d9;
+  color: #fff;
+}
+
+.cell {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background-color: #c0c0c0;
+  border: 2px outset #e0e0e0;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.cellRevealed {
+  background-color: #e0e0e0;
+  border: 1px solid #aaa;
+  cursor: default;
+}
+
+.flagged {
+  background-color: #c0c0c0;
+}
