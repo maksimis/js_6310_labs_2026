@@ -2,16 +2,17 @@
   "name": "ui-library",
   "version": "1.0.0",
   "type": "module",
-  "main": "./src/index.ts",
-  "types": "./src/index.ts",
-  "scripts": {
-    "build": "tsc --noEmit",
-    "dev": "vite",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
-    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
-    "test:coverage": "node --experimental-vm-modules node_modules/jest/bin/jest.js --coverage"
-  },
+  "main": "./dist/index.js",
+"types": "./dist/index.d.ts",
+"scripts": {
+  "build": "tsc -p tsconfig.json && npm run copy-css",
+  "copy-css": "node --input-type=module -e \"import fs from 'node:fs';import path from 'node:path';function copyDir(src,dest){fs.mkdirSync(dest,{recursive:true});for(const f of fs.readdirSync(src)){const s=path.join(src,f),d=path.join(dest,f);if(fs.statSync(s).isDirectory())copyDir(s,d);else if(f.endsWith('.css'))fs.copyFileSync(s,d)}}copyDir('src','dist')\"",
+  "dev": "tsc --watch --noEmit",
+  "lint": "eslint .",
+  "lint:fix": "eslint . --fix",
+  "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
+  "test:coverage": "node --experimental-vm-modules node_modules/jest/bin/jest.js --coverage"
+},
   "dependencies": {
     "react": "^18.2.0",
     "react-dom": "^18.2.0"

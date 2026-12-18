@@ -4,16 +4,16 @@ import { App } from './App'
 describe('App', () => {
   it('renders title', () => {
     render(<App />)
-    expect(screen.getByText('Сапёр')).toBeInTheDocument()
+    expect(screen.getByText(/UI-библиотека/i)).toBeTruthy()
   })
 
-  it('renders new game button', () => {
+  it('renders board sections', () => {
     render(<App />)
-    expect(screen.getByText('Новая игра')).toBeInTheDocument()
+    expect(screen.getAllByText(/MinesweeperBoard/i).length).toBeGreaterThan(0)
   })
 
-  it('renders 81 cells', () => {
+  it('renders status panel sections', () => {
     render(<App />)
-    expect(screen.getAllByRole('button')).toHaveLength(82)
+    expect(screen.getAllByText(/StatusPanel/i).length).toBeGreaterThan(0)
   })
 })

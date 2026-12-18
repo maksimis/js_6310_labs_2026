@@ -1,200 +1,101 @@
-import { useCallback, useEffect, useState } from 'react'
-import { Button, Card } from 'ui-library'
+import { useState } from 'react'
+import {
+  Card,
+  MinesweeperBoard,
+  StatusPanel
+} from 'ui-library'
+import type {
+  CellData,
+  GameStatus
+} from 'ui-library'
 import './App.css'
 
-type CellState = 'hidden' | 'revealed' | 'flagged'
-type CellValue = 'empty' | 'mine' | number
-type GameStatus = 'idle' | 'playing' | 'won' | 'lost'
+const hidden: CellData = { state: 'hidden', value: 'empty' }
+const revealed1: CellData = { state: 'revealed', value: 1 }
+const revealed2: CellData = { state: 'revealed', value: 2 }
+const mine: CellData = { state: 'revealed', value: 'mine' }
+const flagged: CellData = { state: 'flagged', value: 'mine' }
 
-interface CellData {
-  state: CellState
-  value: CellValue
-  hasMine: boolean
-  adjacent: number
-}
+const smallBoard: CellData[][] = [
+  [hidden, revealed1, hidden],
+  [flagged, revealed2, hidden],
+  [hidden, hidden, mine]
+]
 
-const ROWS = 9
-const COLS = 9
-const MINES = 10
+const emptyBoard: CellData[][] = []
 
-function createEmptyBoard(): CellData[][] {
-  return Array.from({ length: ROWS }, (): CellData[] =>
-    Array.from({ length: COLS }, (): CellData => ({
-      state: 'hidden' as const,
-      value: 'empty' as CellValue,
-      hasMine: false,
-      adjacent: 0
-    }))
-  )
-}
+const oneCellBoard: CellData[][] = [[hidden]]
 
-function buildBoard(): CellData[][] {
-  const board = createEmptyBoard()
-  const total = ROWS * COLS
-  const indices = Array.from({ length: total }, (_, i): number => i)
-  for (let i = indices.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    const tmp = indices[i]
-    indices[i] = indices[j]
-    indices[j] = tmp
-  }
-  for (let i = 0; i < MINES; i++) {
-    const idx = indices[i]
-    const r = Math.floor(idx / COLS)
-    const c = idx % COLS
-    board[r][c].hasMine = true
-    board[r][c].value = 'mine'
-  }
-  for (let r = 0; r < ROWS; r++) {
-    for (let c = 0; c < COLS; c++) {
-      if (board[r][c].hasMine) continue
-      let count = 0
-      for (let dr = -1; dr <= 1; dr++) {
-        for (let dc = -1; dc <= 1; dc++) {
-          if (dr === 0 && dc === 0) continue
-          const nr = r + dr
-          const nc = c + dc
-          if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && board[nr][nc].hasMine) {
-            count++
-          }
-        }
-      }
-      board[r][c].adjacent = count
-      board[r][c].value = count === 0 ? 'empty' : count
-    }
-  }
-  return board
-}
+const longRowBoard: CellData[][] = [
+  [hidden, hidden, hidden, hidden, hidden, hidden, hidden, hidden, hidden, hidden, hidden, hidden]
+]
+
+const sizes: Array<'sm' | 'md' | 'lg'> = ['sm', 'md', 'lg']
 
 export function App(): JSX.Element {
-  const [board, setBoard] = useState<CellData[][]>(() => buildBoard())
+  const [clicks, setClicks] = useState(0)
   const [status, setStatus] = useState<GameStatus>('idle')
-  const [time, setTime] = useState(0)
-
-  useEffect(() => {
-    if (status !== 'playing') return
-    const interval = setInterval(() => setTime((t): number => t + 1), 1000)
-    return () => clearInterval(interval)
-  }, [status])
-
-  const flags = board.flat().filter((c): boolean => c.state === 'flagged').length
-  const minesLeft = MINES - flags
-
-  const reset = useCallback((): void => {
-    setBoard(buildBoard())
-    setStatus('idle')
-    setTime(0)
-  }, [])
-
-  const revealFlood = (newBoard: CellData[][], startR: number, startC: number): void => {
-    const stack: [number, number][] = [[startR, startC]]
-    while (stack.length > 0) {
-      const item = stack.pop()
-      if (!item) continue
-      const [cr, cc] = item
-      const cell = newBoard[cr][cc]
-      if (cell.state !== 'hidden' || cell.hasMine) continue
-      cell.state = 'revealed'
-      if (cell.adjacent === 0) {
-        for (let dr = -1; dr <= 1; dr++) {
-          for (let dc = -1; dc <= 1; dc++) {
-            if (dr === 0 && dc === 0) continue
-            const nr = cr + dr
-            const nc = cc + dc
-            if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) {
-              stack.push([nr, nc])
-            }
-          }
-        }
-      }
-    }
-  }
-
-  const handleCellClick = (r: number, c: number): void => {
-    if (status === 'won' || status === 'lost') return
-    const cell = board[r][c]
-    if (cell.state !== 'hidden') return
-
-    const newBoard = board.map((row): CellData[] => row.map((cl): CellData => ({ ...cl })))
-
-    if (status === 'idle') setStatus('playing')
-
-    if (cell.hasMine) {
-      for (const row of newBoard) {
-        for (const cl of row) {
-          if (cl.hasMine) cl.state = 'revealed'
-        }
-      }
-      setBoard(newBoard)
-      setStatus('lost')
-      return
-    }
-
-    revealFlood(newBoard, r, c)
-    setBoard(newBoard)
-
-    const isWin = newBoard.every((row): boolean =>
-      row.every((cl): boolean => cl.hasMine || cl.state === 'revealed')
-    )
-    if (isWin) setStatus('won')
-  }
-
-  const handleRightClick = (e: React.MouseEvent, r: number, c: number): void => {
-    e.preventDefault()
-    if (status === 'won' || status === 'lost') return
-    const cell = board[r][c]
-    if (cell.state === 'revealed') return
-
-    const newBoard = board.map((row): CellData[] => row.map((cl): CellData => ({ ...cl })))
-    newBoard[r][c].state = cell.state === 'flagged' ? 'hidden' : 'flagged'
-    setBoard(newBoard)
-    if (status === 'idle') setStatus('playing')
-  }
-
-  const getContent = (cell: CellData): string => {
-    if (cell.state === 'flagged') return '🚩'
-    if (cell.state === 'hidden') return ''
-    if (cell.value === 'mine') return '💣'
-    if (cell.value === 'empty') return ''
-    return String(cell.value)
-  }
-
-  const getVariant = (cell: CellData): 'cell' | 'cellRevealed' | 'flagged' => {
-    if (cell.state === 'revealed') return 'cellRevealed'
-    if (cell.state === 'flagged') return 'flagged'
-    return 'cell'
-  }
-
-  const statusText =
-    status === 'won' ? 'Победа!' : status === 'lost' ? 'Поражение' : status === 'playing' ? 'Игра идёт' : 'Готов'
 
   return (
     <div className="app">
-      <h1>Сапёр</h1>
-      <Card title="Статус">
-        <div className="statusRow">
-          <span>⏱ {time}s</span>
-          <span>💣 {minesLeft}</span>
-          <span>{statusText}</span>
-          <Button onClick={reset}>Новая игра</Button>
-        </div>
+      <h1>UI-библиотека «Сапёр» — витрина компонентов</h1>
+
+      <Card title="MinesweeperBoard — размеры (sm / md / lg)">
+        {sizes.map((size) => (
+          <div key={size} style={{ marginBottom: 16 }}>
+            <p>Размер: {size}</p>
+            <MinesweeperBoard board={smallBoard} cellSize={size} />
+          </div>
+        ))}
       </Card>
-      <Card>
-        <div className="board" style={{ gridTemplateColumns: `repeat(${COLS}, 32px)` }}>
-          {board.map((row, r): JSX.Element[] =>
-            row.map((cell, c): JSX.Element => (
-              <Button
-                key={`${r}-${c}`}
-                variant={getVariant(cell)}
-                onClick={() => handleCellClick(r, c)}
-                onContextMenu={(e) => handleRightClick(e, r, c)}
-                ariaLabel={`cell ${r} ${c}`}
-              >
-                {getContent(cell)}
-              </Button>
-            ))
-          )}
-        </div>
+
+      <Card title="MinesweeperBoard — состояния клеток">
+        <p>Закрыта, открыта (число), флаг, мина</p>
+        <MinesweeperBoard board={smallBoard} />
+      </Card>
+
+      <Card title="MinesweeperBoard — пустые данные">
+        <MinesweeperBoard board={emptyBoard} />
+      </Card>
+
+      <Card title="MinesweeperBoard — одна клетка">
+        <MinesweeperBoard board={oneCellBoard} />
+      </Card>
+
+      <Card title="MinesweeperBoard — длинный ряд (12 клеток)">
+        <MinesweeperBoard board={longRowBoard} />
+      </Card>
+
+      <Card title="MinesweeperBoard — интерактивный пример (клик = счётчик)">
+        <p>Кликов: {clicks}</p>
+        <MinesweeperBoard
+          board={smallBoard}
+          onCellClick={() => setClicks((c) => c + 1)}
+          onCellRightClick={() => setClicks((c) => c + 1)}
+        />
+      </Card>
+
+      <Card title="StatusPanel — все статусы">
+        {(['idle', 'playing', 'won', 'lost'] as GameStatus[]).map((s) => (
+          <div key={s} style={{ marginBottom: 8 }}>
+            <p>Статус: {s}</p>
+            <StatusPanel time={42} minesLeft={7} status={s} />
+          </div>
+        ))}
+      </Card>
+
+      <Card title="StatusPanel — интерактивный пример">
+        <p>Текущий статус: {status}</p>
+        <StatusPanel
+          time={10}
+          minesLeft={5}
+          status={status}
+          onNewGame={() => setStatus('playing')}
+        />
+      </Card>
+
+      <Card title="StatusPanel — отключён (disabled)">
+        <StatusPanel time={0} minesLeft={0} status="lost" disabled />
       </Card>
     </div>
   )

@@ -6,15 +6,57 @@
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   margin-bottom: 16px;
 }
-
 .cardTitle {
   margin: 0 0 12px 0;
   font-size: 18px;
   color: #333;
 }
-
 .cardContent {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+.ms-board {
+  user-select: none;
+}
+.ms-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px outset #e0e0e0;
+  background: #c0c0c0;
+  cursor: pointer;
+  font-weight: bold;
+  padding: 0;
+}
+.ms-cell--cellRevealed {
+  background: #e0e0e0;
+  border: 1px solid #aaa;
+  cursor: default;
+}
+.ms-cell--flagged {
+  background: #c0c0c0;
+}
+.status-panel {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  font-family: sans-serif;
+  font-size: 16px;
+}
+.status-panel__item {
+  white-space: nowrap;
+}
+.status-panel__button {
+  padding: 8px 16px;
+  background: #4a90d9;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+}
+.status-panel__button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }

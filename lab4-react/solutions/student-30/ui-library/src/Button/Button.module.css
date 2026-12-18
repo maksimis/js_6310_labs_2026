@@ -6,37 +6,47 @@
   cursor: pointer;
   font-family: sans-serif;
   font-weight: bold;
-  padding: 6px 12px;
   border-radius: 4px;
   transition: background-color 0.1s;
 }
-
 .button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
-
 .primary {
   background-color: #4a90d9;
   color: #fff;
 }
-
 .cell {
-  width: 32px;
-  height: 32px;
-  padding: 0;
   background-color: #c0c0c0;
   border: 2px outset #e0e0e0;
-  font-size: 16px;
-  line-height: 1;
+  padding: 0;
 }
-
 .cellRevealed {
   background-color: #e0e0e0;
   border: 1px solid #aaa;
   cursor: default;
 }
-
 .flagged {
   background-color: #c0c0c0;
+}
+.ghost {
+  background: transparent;
+  border-color: transparent;
+  color: #333;
+}
+.sm {
+  min-width: 24px;
+  height: 24px;
+  font-size: 12px;
+}
+.md {
+  min-width: 32px;
+  height: 32px;
+  font-size: 16px;
+}
+.lg {
+  min-width: 40px;
+  height: 40px;
+  font-size: 20px;
 }
