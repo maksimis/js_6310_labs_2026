@@ -14,8 +14,7 @@ const config: Config = {
   collectCoverageFrom: [
     'src/**/*.{ts,tsx}',
     '!src/index.ts',
-    '!src/setupTests.ts',
-    '!src/Card/Card.tsx'
+    '!src/setupTests.ts'
   ],
   coverageThreshold: {
     global: {
